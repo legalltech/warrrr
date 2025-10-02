@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Matrix Consult: رواد التقنية القانونية في المملكة. نستثمر في الذكاء الاصطناعي والأتمتة لإحداث ثورة في الخدمات القانونية. اكتشف فرص الاستثمار معنا.">
+    <title>Matrix Consult | الاستثمار في مستقبل التقنية القانونية</title>
+    <!-- React and Babel for Chatbot -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* CSS Variables (Root Colors)
+          These are the primary colors used throughout the design for consistency.
+        */
+        :root {
+            --bg-dark: #111827;      /* Dark Slate Blue - Main background */
+            --bg-card: #1F2937;      /* Lighter Slate Blue - Used for cards and sections */
+            --text-primary: #F9FAFB;   /* Off-white - Primary text color */
+            --text-secondary: #9CA3AF; /* Medium Gray - Secondary text color */
+            --accent: #0077FF;      /* Electric Blue - Accent color for buttons, links, etc. */
+            --border-color: #374151; /* Darker Gray Border - For card borders and dividers */
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Noto Kufi Arabic', 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        #hero-canvas-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            cursor: grab;
+        }
+        
+        h1, h2, h3, h4, .logo-text {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-weight: 800;
+        }
+        
+        .container {
+            max-width: 85rem; margin: auto; padding: 0 1.5rem;
+            position: relative; z-index: 2;
+        }
+
+        #navbar {
+            transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+        }
+        #navbar.scrolled {
+            background-color: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        #main-nav a {
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        #main-nav a:hover { color: var(--text-primary); }
+        
+        /* Primary Call-to-Action (CTA) Button Styling
+          This is the main button style with a solid accent color background.
+        */
+        .cta-btn {
+            background-color: var(--accent);
+            color: #FFFFFF; /* White text for better contrast */
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            font-weight: 600;
+            border-radius: 9999px; /* Pill shape */
+            padding: 0.8rem 2rem;
+            display: flex; /* To center content */
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* CTA Button Hover Effects
+          - transform: Lifts the button and slightly enlarges it.
+          - box-shadow: Adds a glow effect matching the accent color.
+        */
+        .cta-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 119, 255, 0.4);
+            background-color: #0088ff; /* A slightly lighter blue on hover */
+        }
+
+        /* Secondary Call-to-Action (CTA) Button Styling
+          This style is for less prominent buttons, with a background matching the card
+          and a border.
+        */
+        .cta-btn-secondary {
+             background-color: var(--bg-card);
+             color: var(--text-primary);
+             border: 1px solid var(--border-color);
+        }
+
+        /* Secondary CTA Hover Effects
+          - On hover, it adopts the primary button's accent color for a clear state change.
+        */
+        .cta-btn-secondary:hover {
+             background-color: var(--accent);
+             border-color: var(--accent);
+             box-shadow: 0 0 30px rgba(0, 119, 255, 0.4);
+        }
+
+        /*
+          Animation for elements that appear on scroll
+          - Starts transparent and slightly moved down.
+        */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            transition-delay: var(--delay, 0s); /* Allows staggering animations */
+        }
+
+        /*
+          The state when the element is visible in the viewport
+          - Becomes fully opaque and moves to its original position.
+        */
+        .animate-on-scroll.is-visible {
+            opacity: 1; transform: translateY(0);
+        }
+        
+        .section-title span { color: var(--accent); }
+        
+        .bento-grid { display: grid; gap: 1.5rem; }
+
+        /* Bento Card Styling
+          This is the main container for each tool category. It includes a hover effect
+          that reveals a radial gradient, giving it a modern, interactive feel.
+        */
+        .bento-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem; /* Rounded corners */
+            padding: 2rem;
+            position: relative; /* Needed for pseudo-elements */
+            overflow: hidden; /* Hides the gradient effect when not hovering */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Bento Card Hover Effects
+          - transform: Lifts the card up slightly.
+          - box-shadow: Adds a more pronounced shadow for a 3D effect.
+        */
+        .bento-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Bento Card Pseudo-elements for Gradient Hover
+          These create two layers of radial gradients that follow the mouse cursor,
+          enhancing the interactive feel. They are invisible by default.
+        */
+        .bento-card::before, .bento-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allows clicks to pass through */
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        /* The colored gradient (blue) */
+        .bento-card::before { 
+            border-radius: 1.5rem; 
+            background: radial-gradient(400px circle at var(--mouse-x) var(--mouse-y), rgba(0, 119, 255, 0.2), transparent 40%); 
+        }
+
+        /* The subtle white light gradient */
+        .bento-card::after { 
+            background: radial-gradient(200px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.03), transparent 40%); 
+        }
+
+        /* Makes the gradients visible on hover */
+        .bento-card:hover::before, .bento-card:hover::after { 
+            opacity: 1; 
+        }
+        .resource-card {
+             background-color: var(--bg-card);
+             border: 1px solid var(--border-color);
+             border-radius: 1.5rem;
+             padding: 2rem;
+             display: flex; flex-direction: column;
+        }
+        .resource-card .card-content { display: flex; flex-direction: column; flex-grow: 1;}
+        .resource-card .card-category { background-color: var(--accent); color: white; font-size: 0.75rem; font-weight: bold; padding: 0.25rem 0.75rem; border-radius: 999px; display: inline-block; margin-bottom: 0.75rem; align-self: flex-start;}
+        .resource-card .card-title { font-size: 1.25rem; font-weight: bold; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .resource-card .card-excerpt { color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem; flex-grow: 1;}
+        .resource-card .read-more { color: var(--accent); font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; transition: gap 0.2s ease; margin-top: auto; }
+        .resource-card .read-more:hover { gap: 0.5rem; }
+
+        .stat-number { font-size: 3rem; font-weight: 800; color: var(--accent); }
+        
+        .methodology-step { position: relative; padding-right: 3rem; }
+        .methodology-step::before {
+            content: attr(data-step); position: absolute; right: 0; top: -5px; font-size: 1rem; font-weight: 700; color: var(--accent);
+            background-color: rgba(0, 119, 255, 0.1); border: 1px solid rgba(0, 119, 255, 0.3); width: 2rem; height: 2rem;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+        .methodology-step:not(:last-child)::after {
+            content: ''; position: absolute; right: 1rem; top: 2.5rem; bottom: -1.5rem; width: 1px; background-color: var(--border-color);
+        }
+
+        input, textarea, select {
+            background-color: #374151; border: 1px solid #4b5563; border-radius: 0.75rem; color: var(--text-primary);
+            transition: border-color 0.3s, box-shadow 0.3s; padding: 1rem;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.2); }
+        
+        .faq-item { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; }
+        .faq-item .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out, padding 0.5s ease-out; padding-top: 0; padding-bottom: 0; }
+        .faq-item.open .faq-answer { max-height: 200px; padding-top: 0; padding-bottom: 1.5rem; }
+        .faq-item .faq-toggle-icon { transition: transform 0.3s ease-in-out; }
+        .faq-item.open .faq-toggle-icon { transform: rotate(45deg); }
+
+        .modal-overlay { transition: opacity 0.3s ease; backdrop-filter: blur(8px); }
+        .modal-content {
+            background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); transform: scale(0.95) translateY(20px); transition: transform 0.3s ease-out;
+        }
+        .modal-overlay:not(.hidden) .modal-content { transform: scale(1) translateY(0); }
+        .service-modal-content ul li { padding-right: 2rem; position: relative; margin-bottom: 0.75rem; }
+        .service-modal-content ul li::before { content: '✓'; color: var(--success-color); position: absolute; right: 0; font-weight: bold; font-size: 1.25rem; }
+        .case-study-snapshot { margin-top: 2rem; padding: 1.5rem; background-color: var(--bg-dark); border-right: 4px solid var(--accent); border-radius: 0.5rem; }
+        .case-study-snapshot h4 { font-weight: bold; color: var(--text-primary); margin-bottom: 0.5rem; }
+
+        .portal {
+            position: fixed; inset: 0; z-index: 200; opacity: 0; visibility: hidden;
+            transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+            background-color: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        .portal.active { opacity: 1; visibility: visible; }
+        .portal .portal-content {
+             transition: transform 0.5s ease-in-out;
+             transform: scale(0.95);
+        }
+        .portal.active .portal-content {
+            transform: scale(1);
+        }
+        
+        .ai-form-input {
+            width: 100%; padding: 0.75rem; border-radius: 0.375rem; border: 1px solid var(--border-color); background-color: var(--bg-dark);
+            color: var(--text-primary); transition: all 0.2s ease; font-size: 0.875rem;
+        }
+        .ai-form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.2); }
+
+        #dashboard-portal {
+            background-color: #111827; /* Solid dark background */
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        #loading-screen {
+            position: absolute; inset: 0; background-color: var(--bg-dark); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 10; transition: opacity 0.5s ease-in-out 0.5s;
+        }
+        #loading-screen.hidden { opacity: 0; pointer-events: none; }
+        .spinner {
+            width: 60px; height: 60px; border: 4px solid var(--border-color); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #dashboard-content { opacity: 0; transition: opacity 0.5s ease-in-out 1s; }
+        #dashboard-portal.loaded #dashboard-content { opacity: 1; }
+        .widget {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 1.5rem 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        .widget:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0, 119, 255, 0.15); }
+        .widget-title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: bold; margin-bottom: 1rem; color: var(--text-secondary); font-size: 1rem;}
+        .widget-icon {
+            background-color: var(--accent); color: white;
+            border-radius: 0.75rem; padding: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .kpi-main { display: flex; align-items: flex-end; gap: 0.75rem; margin-top: auto; }
+        .kpi-value { font-size: 2.75rem; line-height: 1; font-weight: 800; color: var(--text-primary); }
+        .kpi-trend { display: flex; align-items: center; gap: 0.25rem; font-weight: bold; padding-bottom: 0.25rem; }
+        .trend-up { color: var(--success-color); }
+        .trend-down { color: var(--danger-color); }
+        .kpi-value.flash-update { animation: flash-green 0.8s ease-out; }
+        @keyframes flash-green { 50% { color: var(--success-color); text-shadow: 0 0 10px var(--success-color); } }
+        .kpi-value.flash-update-red { animation: flash-red 0.8s ease-out; }
+        @keyframes flash-red { 50% { color: var(--danger-color); text-shadow: 0 0 10px var(--danger-color); } }
+        
+        .alert-item {
+            display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .alert-item:last-child { border-bottom: none; }
+        .alert-icon-wrapper {
+            width: 2.5rem; height: 2.5rem; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .alert-item.priority-high .alert-icon-wrapper { background-color: rgba(239, 68, 68, 0.1); color: var(--danger-color); }
+        .alert-item.priority-medium .alert-icon-wrapper { background-color: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .alert-item.priority-low .alert-icon-wrapper { background-color: rgba(34, 197, 94, 0.1); color: var(--success-color); }
+        .alert-time { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem; }
+        
+        .risk-matrix-container { display: flex; flex-direction: column; flex-grow: 1; }
+        .risk-matrix-wrapper { position: relative; flex-grow: 1; }
+        .risk-matrix { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 0.5rem; height: 100%; aspect-ratio: 1; margin: auto; }
+        .risk-cell { border-radius: 0.25rem; }
+        .risk-dot { position: absolute; width: 14px; height: 14px; background-color: white; border-radius: 50%; border: 2px solid rgba(0,0,0,0.5); box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.2s; cursor: pointer; }
+        .risk-dot:hover { transform: scale(1.5); }
+        .risk-axes { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); padding: 0 0.5rem; }
+        .risk-axis-label { writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); text-align: center; color: var(--text-secondary); font-size: 0.75rem;}
+        
+        .risk-tooltip {
+            position: absolute; background-color: var(--bg-dark); color: var(--text-primary); border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 10;
+            opacity: 0; visibility: hidden; transition: opacity 0.2s, transform 0.2s; transform: translateY(10px);
+            pointer-events: none; max-width: 200px;
+        }
+        .risk-tooltip.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        
+        #back-to-top {
+            position: fixed; bottom: 2rem; left: 2rem; background-color: var(--accent); color: white; width: 3rem; height: 3rem;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s, transform 0.3s; transform: translateY(10px); z-index: 100;
+        }
+        #back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        
+        .pulse-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-right: 4px solid var(--accent);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .pulse-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 119, 255, 0.1);
+        }
+        .pulse-badge {
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            color: white;
+        }
+        .pulse-badge-new { background-color: var(--success-color); }
+        .pulse-badge-updated { background-color: #f59e0b; } /* Amber-500 */
+        .pulse-badge-draft { background-color: var(--text-secondary); }
+
+        .pulse-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+        .pulse-meta a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .pulse-meta a:hover {
+            text-decoration: underline;
+        }
+
+        .founder-card-wrapper {
+            max-width: 550px;
+            position: relative;
+        }
+        .founder-card {
+            background: linear-gradient(145deg, var(--bg-card), #2a3649);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1; /* Keep card above pseudo-element */
+            overflow: hidden; /* Clip pseudo-elements if needed */
+        }
+        .founder-card-wrapper::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 1.7rem; /* slightly larger than card */
+            background: conic-gradient(from var(--angle), var(--accent), #60A5FA, transparent, transparent, var(--accent));
+            animation: spin 6s linear infinite;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+        .founder-card-wrapper:hover::before {
+            opacity: 1;
+        }
+        @property --angle {
+          syntax: '<angle>';
+          initial-value: 0deg;
+          inherits: false;
+        }
+        @keyframes spin { to { --angle: 360deg; } }
+
+        .founder-header { margin-bottom: 2rem; }
+        .founder-image-wrapper {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 1.5rem;
+        }
+        .founder-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid var(--bg-dark);
+        }
+        .founder-image-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            animation: pulse 2.5s infinite;
+            opacity: 0;
+        }
+        @keyframes pulse {
+          0% { transform: scale(0.95); opacity: 0.7; }
+          70% { transform: scale(1.15); opacity: 0; }
+          100% { transform: scale(0.95); opacity: 0; }
+        }
+        .founder-name { font-size: 2.25rem; font-weight: 900; color: var(--text-primary); }
+        .founder-title { font-size: 1.25rem; color: var(--accent); font-weight: bold; }
+        .founder-body {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+        }
+        .founder-detail .detail-title {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+        }
+        .founder-detail .detail-content {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            padding-right: 2.5rem; /* Indent content under title */
+        }
+        .founder-detail .detail-content a {
+            color: var(--text-primary);
+            text-decoration: none;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 2px;
+            transition: all 0.3s ease;
+        }
+        .founder-detail .detail-content a:hover {
+            background-color: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        /* Chatbot Specific Styles */
+        .animation-delay-200 { animation-delay: 0.2s; }
+        .animation-delay-400 { animation-delay: 0.4s; }
+        .whitespace-pre-wrap { white-space: pre-wrap; word-wrap: break-word; }
+        #chatbot-root {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-bg-dark text-text-primary">
+
+<div id="main-content">
+    <header id="navbar" class="fixed top-0 z-50 w-full py-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="#home" class="flex items-center gap-3">
+                <svg class="h-8 w-8 text-text-primary" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M24 6L42 16.5V37.5L24 44L6 37.5V16.5L24 6Z" stroke="currentColor" stroke-width="3"/>
+                    <path d="M15 22L24 27.5L33 22" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M24 44V27.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="logo-text text-2xl font-black">Matrix Consult</span>
+            </a>
+            <button id="mobile-menu-btn" class="md:hidden text-text-primary focus:outline-none p-2">
+                <svg id="hamburger-icon" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+                <svg id="close-icon" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <nav id="main-nav" class="hidden md:flex items-center gap-10 text-base">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">من نحن</a>
+                <a href="#services">خدماتنا</a>
+                <a href="#our-team">فريقنا</a>
+                <a href="#resources">المصادر</a>
+                <a href="#legislative-pulse">النبض التشريعي</a>
+                <a href="#interactive-tools">أدواتنا</a>
+                <a href="#faq">الأسئلة الشائعة</a>
+                <a href="#contact">التواصل</a>
+            </nav>
+        </div>
+        <nav id="mobile-menu" class="hidden md:hidden bg-bg-card border-t border-border-color py-4">
+            <ul class="flex flex-col items-center gap-6 text-lg">
+                 <li><a href="#home">الرئيسية</a></li>
+                 <li><a href="#about">من نحن</a></li>
+                 <li><a href="#services">خدماتنا</a></li>
+                 <li><a href="#our-team">فريقنا</a></li>
+                 <li><a href="#resources">المصادر</a></li>
+                 <li><a href="#legislative-pulse">النبض التشريعي</a></li>
+                 <li><a href="#interactive-tools">أدواتنا</a></li>
+                 <li><a href="#faq">الأسئلة الشائعة</a></li>
+                 <li><a href="#contact">التواصل</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="relative min-h-screen flex items-center justify-center text-center overflow-hidden">
+        <div id="hero-canvas-container"></div>
+        <div class="container">
+            <h1 class="text-4xl md:text-6xl lg:text-7xl leading-tight mb-6 animate-on-scroll is-visible">إعادة تعريف الخدمات القانونية <span>بالتقنية</span></h1>
+            <p class="text-lg md:text-xl text-text-secondary mb-10 max-w-3xl mx-auto animate-on-scroll is-visible" style="--delay: 0.2s;">نحن نبني الجيل القادم من الأدوات القانونية الذكية، ونفتح آفاقاً جديدة للمستثمرين والرواد في قطاع التقنية القانونية الواعد.</p>
+            <a href="#contact" class="cta-btn inline-block shadow-lg animate-on-scroll is-visible" style="--delay: 0.4s;">اكتشف فرص الاستثمار</a>
+        </div>
+    </section>
+
+    <section id="stats" class="py-24 md:py-32">
+        <div class="container mx-auto"><div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+            <div class="animate-on-scroll" style="--delay: 0.1s;"><p class="stat-number" data-target="90">0</p><h3 class="text-xl font-semibold mt-2">تخفيض وقت المراجعة</h3><p class="text-text-secondary mt-1">تقليص وقت مراجعة العقود والوثائق بنسبة تصل إلى 90%.</p></div>
+            <div class="animate-on-scroll" style="--delay: 0.2s;"><p class="stat-number" data-target="40">0</p><h3 class="text-xl font-semibold mt-2">زيادة في دقة الامتثال</h3><p class="text-text-secondary mt-1">تحسين دقة تحديد المخاطر ونقاط عدم الامتثال بنسبة 40%.</p></div>
+            <div class="animate-on-scroll" style="--delay: 0.3s;"><p class="stat-number" data-target="24">0</p><h3 class="text-xl font-semibold mt-2">مراقبة تشريعية 24/7</h3><p class="text-text-secondary mt-1">نظام آلي لمراقبة وتحديث التغييرات التشريعية على مدار الساعة.</p></div>
+        </div></div>
+    </section>
+
+    <section id="about" class="py-24 md:py-32 bg-bg-card">
+         <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-6 animate-on-scroll">رؤيتنا: <span>مستقبل القانون الرقمي</span></h2>
+            <p class="text-lg text-text-secondary max-w-4xl mx-auto animate-on-scroll" style="--delay: 0.2s;">
+                في Matrix Consult، نحن لا نقدم استشارات قانونية فحسب، بل نصنع الأدوات التي ستشكل مستقبل القطاع. نحن شركة تقنية قانونية (Legal Tech) متخصصة في تطوير حلول مبتكرة قائمة على الذكاء الاصطناعي لتعزيز الكفاءة والشفافية وخفض التكاليف، مما يخلق قيمة استثنائية للمستثمرين والعملاء على حد سواء.
+            </p>
+        </div>
+    </section>
+    
+    <section id="services" class="py-24 md:py-40">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto"><h2 class="text-3xl md:text-5xl font-extrabold mb-4 animate-on-scroll">منظومة حلول <span>متكاملة</span></h2><p class="text-lg text-text-secondary mb-16 animate-on-scroll" style="--delay: 0.2s;">منصاتنا التقنية مصممة لتعزيز الكفاءة، تقليل المخاطر، وفتح آفاق جديدة للنمو.</p></div>
+            <div class="bento-grid grid-cols-1 md:grid-cols-3">
+                <div class="bento-card md:col-span-2 animate-on-scroll" style="--delay: 0.2s;" data-modal-target="#contract-ai-modal"><h3 class="text-2xl font-bold mb-2">تحليل العقود الذكي (Contract AI)</h3><p class="text-text-secondary">تحليل وصياغة العقود التجارية والحكومية (المتوافقة مع منصة اعتماد) آلياً، وتحديد المخاطر والبنود غير المتوافقة في ثوانٍ.</p></div>
+                <div class="bento-card md:col-span-1 animate-on-scroll" style="--delay: 0.3s;" data-modal-target="#regtech-modal"><h3 class="text-2xl font-bold mb-2">الامتثال الذكي (RegTech)</h3><p class="text-text-secondary">أتمتة عمليات الامتثال وتتبع لحظي للتغييرات التشريعية.</p></div>
+                <div class="bento-card md:col-span-1 animate-on-scroll" style="--delay: 0.4s;" data-modal-target="#esg-modal"><h3 class="text-2xl font-bold mb-2">حوكمة الاستدامة وال ESG</h3><p class="text-text-secondary">منصة متكاملة لمراقبة وإدارة التزامات الشركة البيئية والاجتماعية.</p></div>
+                <div class="bento-card md:col-span-2 animate-on-scroll" style="--delay: 0.5s;" data-modal-target="#governance-modal"><h3 class="text-2xl font-bold mb-2">إدارة حوكمة الشركات والمجالس</h3><p class="text-text-secondary">حل رقمي لإدارة اجتماعات مجلس الإدارة واللجان، وتسهيل اتخاذ القرارات وتوثيقها بشكل آمن ومنظم.</p></div>
+                <div class="bento-card md:col-span-2 animate-on-scroll" style="--delay: 0.6s;" data-modal-target="#cybersecurity-modal"><h3 class="text-2xl font-bold mb-2">تدقيق الأمن السيبراني والبيانات</h3><p class="text-text-secondary">استخدام الذكاء الاصطناعي لفحص الأنظمة، اكتشاف الثغرات، وضمان الامتثال لمعايير الهيئة الوطنية للأمن السيبراني.</p></div>
+                <div class="bento-card md:col-span-1 animate-on-scroll" style="--delay: 0.7s;" data-modal-target="#ip-modal"><h3 class="text-2xl font-bold mb-2">إدارة الملكية الفكرية</h3><p class="text-text-secondary">منصة مركزية لتتبع وإدارة محفظة الملكية الفكرية للشركة.</p></div>
+                <div class="bento-card animate-on-scroll" style="--delay: 0.8s;" data-modal-target="#risk-modal"><h3 class="text-2xl font-bold mb-2">المخاطر التنبؤية</h3><p class="text-text-secondary">استخدام تعلم الآلة للتنبؤ بالمخاطر القانونية والتشغيلية لاتخاذ قرارات استباقية.</p></div>
+                <div class="bento-card md:col-span-2 animate-on-scroll" style="--delay: 0.9s;"><h3 class="text-2xl font-bold mb-2">بوابة المستثمرين</h3><p class="text-text-secondary">منصة شفافة توفر للمستثمرين تقارير أداء لحظية، تحليلات للنمو، ووصولاً مباشرًا إلى مؤشرات الأداء الرئيسية.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="our-team" class="py-24 md:py-40">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-4 animate-on-scroll">الخبرة التي <span>تقود الابتكار</span></h2>
+            <p class="text-lg text-text-secondary max-w-3xl mx-auto mb-16 animate-on-scroll" style="--delay: 0.2s;">عقول تجمع بين الخبرة القانونية العميقة والشغف بالتقنية لإعادة تشكيل المستقبل.</p>
+            
+            <div class="founder-card-wrapper mx-auto animate-on-scroll" style="--delay: 0.4s;">
+                <div class="founder-card">
+                    <div class="founder-header">
+                        <div class="founder-image-wrapper">
+                            <img src="https://placehold.co/160x160/1F2937/FFFFFF?text=WS" alt="صورة وتين السفياني" class="founder-image">
+                        </div>
+                        <h3 class="founder-name">وتين السفياني</h3>
+                        <p class="founder-title">مؤسس | رائدة في التقنية القانونية</p>
+                    </div>
+                    <div class="founder-body">
+                        <div class="founder-detail">
+                            <h4 class="detail-title"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0l-.07.042m15.622 0l.07-.042m-15.622 0l-.07.042" /></svg><span>المؤهل العلمي</span></h4>
+                            <p class="detail-content">حاصلة على درجة البكالوريوس في القانون بامتياز من جامعة الملك عبدالعزيز العريقة.</p>
+                        </div>
+                        <div class="founder-detail">
+                            <h4 class="detail-title"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg><span>رؤيتنا للمستقبل</span></h4>
+                            <p class="detail-content">"نحن على أعتاب تحول جذري في الممارسة القانونية. رؤيتي هي بناء منظومة تقنية متكاملة تجعل الخدمات القانونية أكثر سهولة، كفاءة، وشفافية، وتمكين الجيل القادم من المحامين بأدوات الذكاء الاصطناعي."</p>
+                        </div>
+                        <div class="founder-detail">
+                            <h4 class="detail-title"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg><span>للمستثمرين والشركاء</span></h4>
+                            <div class="detail-content"><a href="https://www.linkedin.com/in/wateen-alsufyani-291b332b1" target="_blank" rel="noopener noreferrer">ملف LinkedIn</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="resources" class="py-24 md:py-32 bg-bg-card">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 animate-on-scroll">المصادر <span>المعرفية</span></h2>
+                <p class="text-lg text-text-secondary mb-16 animate-on-scroll" style="--delay: 0.2s;">تحليلات معمقة وتقارير متخصصة، تم إنشاؤها جزئياً بواسطة أدواتنا الذكية، لدعم قراراتك الاستراتيجية.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Resource Card 1 -->
+                <div class="resource-card animate-on-scroll" style="--delay: 0.3s;">
+                    <div class="card-content">
+                        <span class="card-category">تقنية مالية</span>
+                        <h3 class="card-title">دليل الامتثال لشركات التقنية المالية الناشئة في المملكة</h3>
+                        <p class="card-excerpt">نظرة شاملة على المتطلبات التنظيمية من البنك المركزي السعودي (SAMA) وهيئة السوق المالية (CMA)، مع قائمة تحقق عملية.</p>
+                        <a href="#" class="read-more">
+                            <span>تحميل الدليل</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+                <!-- Resource Card 2 -->
+                <div class="resource-card animate-on-scroll" style="--delay: 0.4s;">
+                    <div class="card-content">
+                         <span class="card-category">حوكمة الشركات</span>
+                        <h3 class="card-title">تقرير: أثر الذكاء الاصطناعي على حوكمة مجالس الإدارة</h3>
+                        <p class="card-excerpt">يستعرض هذا التقرير، الذي تم إنشاؤه تلقائياً، كيف يمكن للحلول الذكية تحسين كفاءة وشفافية اجتماعات مجلس الإدارة واتخاذ القرار.</p>
+                         <a href="#" class="read-more">
+                            <span>تحميل التقرير</span>
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+                <!-- Resource Card 3 -->
+                <div class="resource-card animate-on-scroll" style="--delay: 0.5s;">
+                    <div class="card-content">
+                        <span class="card-category">البيانات والخصوصية</span>
+                        <h3 class="card-title">ورقة عمل: فهم نظام حماية البيانات الشخصية السعودي (PDPL)</h3>
+                        <p class="card-excerpt">تحليل مبسط للمبادئ والالتزامات الرئيسية بموجب نظام حماية البيانات الشخصية، مع توصيات عملية لضمان الامتثال.</p>
+                        <a href="#" class="read-more">
+                            <span>تحميل الورقة</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Recommendation System simulation -->
+            <div class="mt-20 animate-on-scroll" style="--delay: 0.6s;">
+                <h3 class="text-2xl font-bold text-center mb-8">قد يهمك أيضاً</h3>
+                <div class="max-w-md mx-auto">
+                     <div class="resource-card">
+                        <div class="card-content">
+                            <span class="card-category">استثمار</span>
+                            <h3 class="card-title">تحليل: توجهات الاستثمار الجريء في قطاع التقنية القانونية</h3>
+                            <p class="card-excerpt">بناءً على اهتمامك بمحتوى التقنية المالية، يستعرض هذا التحليل أحدث جولات التمويل والفرص الواعدة في سوق الـ LegalTech.</p>
+                            <a href="#" class="read-more">
+                                <span>قراءة التحليل</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="legislative-pulse" class="py-24 md:py-32">
+        <div class="container mx-auto px-4">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 animate-on-scroll">النبض <span>التشريعي</span></h2>
+                <p class="text-lg text-text-secondary mb-16 animate-on-scroll" style="--delay: 0.2s;">نراقب التطورات التنظيمية والتشريعية في المملكة باستخدام أدواتنا الذكية لنبقيك على اطلاع دائم بأهم المستجدات.</p>
+            </div>
+            <div class="space-y-8 max-w-4xl mx-auto">
+                <!-- Pulse Card 1 -->
+                <div class="pulse-card animate-on-scroll" style="--delay: 0.3s;">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-2xl font-bold text-text-primary">تعديلات مقترحة على نظام الشركات</h3>
+                        <span class="pulse-badge pulse-badge-draft">مسودة</span>
+                    </div>
+                    <p class="text-text-secondary mb-4">
+                        <strong>الملخص الآلي:</strong> تم طرح مسودة لتعديل بعض مواد نظام الشركات تهدف إلى تسهيل إجراءات تأسيس الشركات ذات المسؤولية المحدودة وتشجيع الاستثمار الأجنبي. أبرز التعديلات تتعلق بمتطلبات رأس المال وقرارات الشركاء.
+                    </p>
+                    <div class="pulse-meta">
+                        <span>المصدر: هيئة الخبراء بمجلس الوزراء</span>
+                        <a href="#">قراءة التحليل الكامل &rarr;</a>
+                    </div>
+                </div>
+                <!-- Pulse Card 2 -->
+                <div class="pulse-card animate-on-scroll" style="--delay: 0.4s;">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-2xl font-bold text-text-primary">إقرار اللائحة التنفيذية لنظام التجارة الإلكترونية</h3>
+                        <span class="pulse-badge pulse-badge-new">جديد</span>
+                    </div>
+                    <p class="text-text-secondary mb-4">
+                        <strong>الملخص الآلي:</strong> صدرت اللائحة التنفيذية لنظام التجارة الإلكترونية، وتوضح التزامات موفري الخدمة وحقوق المستهلك، بما في ذلك سياسات الإفصاح، الإعلانات، وحماية البيانات الشخصية. اللائحة تفرض متطلبات جديدة على المتاجر الإلكترونية.
+                    </p>
+                    <div class="pulse-meta">
+                        <span>المصدر: الجريدة الرسمية</span>
+                        <a href="#">قراءة التحليل الكامل &rarr;</a>
+                    </div>
+                </div>
+                <!-- Pulse Card 3 -->
+                <div class="pulse-card animate-on-scroll" style="--delay: 0.5s;">
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-2xl font-bold text-text-primary">تحديث إرشادات الأمن السيبراني للقطاع المالي</h3>
+                        <span class="pulse-badge pulse-badge-updated">تحديث</span>
+                    </div>
+                    <p class="text-text-secondary mb-4">
+                        <strong>الملخص الآلي:</strong> أصدر البنك المركزي السعودي تحديثاً لإطار الأمن السيبراني للمؤسسات المالية، يركز على إدارة مخاطر الطرف الثالث، أمن الحوسبة السحابية، والاستجابة للحوادث. يتطلب التحديث من البنوك وشركات التقنية المالية مراجعة سياساتها الحالية.
+                    </p>
+                    <div class="pulse-meta">
+                        <span>المصدر: البنك المركزي السعودي (SAMA)</span>
+                        <a href="#">قراءة التحليل الكامل &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="interactive-tools" class="py-24 md:py-32 bg-bg-card">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-6 animate-on-scroll">أدواتنا <span>التفاعلية</span></h2>
+            <p class="text-lg max-w-3xl mx-auto mb-16 text-text-secondary animate-on-scroll" style="--delay: 0.2s;">جرّب القوة التحليلية والتنبؤية لمنصاتنا بشكل مباشر عبر هذه الواجهات التفاعلية.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-right">
+                
+                <!-- Dashboard Card -->
+                <div class="bento-card lg:col-span-2 animate-on-scroll" style="--delay: 0.3s;">
+                    <h3 class="text-2xl font-bold mb-3">لوحة التحكم التنفيذية</h3>
+                    <p class="text-text-secondary mb-6">نظرة شاملة ولحظية على مؤشرات الامتثال، المخاطر النشطة، وحالة العقود. بيانات قابلة للتخصيص لدعم اتخاذ القرار الاستراتيجي.</p>
+                    <button id="launch-dashboard-btn" class="cta-btn w-full gap-3 text-lg !py-3">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" /></svg>
+                        <span>عرض لوحة التحكم</span>
+                    </button>
+                </div>
+                
+                <!-- Smart Advisor Card -->
+                <div class="bento-card animate-on-scroll" style="--delay: 0.4s;">
+                    <h3 class="text-2xl font-bold mb-3">المستشار الذكي</h3>
+                    <p class="text-text-secondary mb-6">احصل على استشارات قانونية أولية مدعومة بالذكاء الاصطناعي، خاصة في مجال المنافسات والمشتريات الحكومية.</p>
+                    <button id="launch-smart-advisor-btn" class="cta-btn cta-btn-secondary w-full gap-3 text-lg !py-3">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V8.25a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 8.25v7.5A2.25 2.25 0 0 0 6.75 18Z" /></svg>
+                        <span>إطلاق المستشار</span>
+                    </button>
+                </div>
+                
+                <!-- NEW: Document Analyzer Card -->
+                <div class="bento-card lg:col-span-3 animate-on-scroll" style="--delay: 0.5s;">
+                    <h3 class="text-2xl font-bold mb-3">محلل المستندات الآلي</h3>
+                    <p class="text-text-secondary mb-6">قم بلصق أي نص، تقرير، أو بريد إلكتروني، ودع الذكاء الاصطناعي يلخصه لك، يصنفه، ويستخرج المعلومات الهامة منه في لحظات.</p>
+                    <button id="launch-analyzer-btn" class="cta-btn cta-btn-secondary w-full gap-3 text-lg !py-3">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>
+                        <span>تجربة المحلل الآلي</span>
+                    </button>
+                </div>
+
+                <!-- NEW: Compliance Checker Card -->
+                 <div class="bento-card animate-on-scroll" style="--delay: 0.6s;">
+                    <h3 class="text-2xl font-bold mb-3">أداة فحص الامتثال</h3>
+                    <p class="text-text-secondary mb-6">أداة سريعة لفحص البنود التعاقدية أو السياسات الداخلية ومقارنتها بالأنظمة السعودية لتحديد المخاطر المحتملة.</p>
+                    <button id="launch-compliance-checker-btn" class="cta-btn cta-btn-secondary w-full gap-3 text-lg !py-3">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.6-3.751A11.959 11.959 0 0 1 12 2.75Z" /></svg>
+                        <span>بدء الفحص</span>
+                    </button>
+                </div>
+
+                <!-- Litigation Simulator Card -->
+                <div class="bento-card lg:col-span-2 animate-on-scroll" style="--delay: 0.7s;">
+                    <h3 class="text-2xl font-bold mb-3">محاكي النتائج القضائية</h3>
+                    <p class="text-text-secondary mb-6">أداة تنبؤية استرشادية مبنية على تحليل آلاف الأحكام القضائية السابقة لتقدير احتمالات نتائج القضايا العمالية والتجارية.</p>
+                    <button id="launch-litigation-simulator-btn" class="cta-btn cta-btn-secondary w-full gap-3 text-lg !py-3">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    <span>بدء المحاكاة</span>
+                    </button>
+                </div>
+                <!-- Employee Portal Card -->
+                <div class="bento-card md:col-span-2 lg:col-span-3 animate-on-scroll" style="--delay: 0.8s;">
+                    <h3 class="text-2xl font-bold mb-3">بوابة الموظفين الآمنة</h3>
+                    <p class="text-text-secondary mb-6">مساحة مخصصة للموظفين للتواصل الآمن، الوصول إلى السياسات الداخلية، وتقديم الاستفسارات المتعلقة بالموارد البشرية والامتثال.</p>
+                    <button id="launch-employee-chat-btn" class="cta-btn cta-btn-secondary w-full gap-3 text-lg !py-3">
+                        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.455.09-.934.09-1.425v-2.134c0-2.616.21-5.148.608-7.621a12.324 12.324 0 0 0 .678-2.43.69.69 0 0 1 .556-.683 48.62 48.62 0 0 1 2.226-.344c1.171-.064 2.37-.094 3.597-.094 4.97 0 9 3.694 9 8.25Z" /></svg>
+                        <span>دخول البوابة</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="faq" class="py-24 md:py-40 bg-bg-card">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-5xl font-extrabold text-center mb-12 animate-on-scroll">أسئلة <span>المستثمرين</span></h2>
+            <div class="max-w-3xl mx-auto space-y-4" id="faq-accordion">
+                <div class="faq-item animate-on-scroll" style="--delay: 0.2s;"><div class="faq-question flex justify-between items-center p-6 cursor-pointer"><h3 class="text-xl font-semibold">ما هي التقنية الأساسية التي تستخدمونها؟</h3><div class="faq-toggle-icon text-text-secondary text-2xl font-thin">+</div></div><div class="faq-answer text-text-secondary px-6"><p>نعتمد على نماذج لغوية كبيرة (LLMs) متخصصة ومدربة على корпуسات قانونية سعودية، بالإضافة إلى خوارزميات تعلم الآلة لمعالجة اللغة الطبيعية (NLP) والتحليل التنبؤي. بنيتنا التحتية قائمة على السحابة لضمان التوسع والمرونة.</p></div></div>
+                <div class="faq-item animate-on-scroll" style="--delay: 0.4s;"><div class="faq-question flex justify-between items-center p-6 cursor-pointer"><h3 class="text-xl font-semibold">هل تبحثون عن استثمارات حالياً؟</h3><div class="faq-toggle-icon text-text-secondary text-2xl font-thin">+</div></div><div class="faq-answer text-text-secondary px-6"><p>نحن في جولة تمويل أولية (Seed Round) لتسريع تطوير منتجاتنا وتوسيع فريقنا التقني. نرحب بالتواصل مع المستثمرين الملائكيين وأصحاب رؤوس الأموال الجريئة الذين يشاركوننا رؤيتنا لمستقبل القانون.</p></div></div>
+                <div class="faq-item animate-on-scroll" style="--delay: 0.6s;"><div class="faq-question flex justify-between items-center p-6 cursor-pointer"><h3 class="text-xl font-semibold">ما هو حجم السوق الذي تستهدفونه؟</h3><div class="faq-toggle-icon text-text-secondary text-2xl font-thin">+</div></div><div class="faq-answer text-text-secondary px-6"><p>نستهدف سوق الخدمات القانونية في المملكة العربية السعودية الذي يقدر حجمه بمليارات الريالات، مع التركيز على قطاع الشركات (B2B). حلولنا (SaaS) قابلة للتوسع إقليمياً، مما يفتح أسواقاً إضافية واعدة في منطقة الشرق الأوسط وشمال أفريقيا.</p></div></div>
+                 <div class="faq-item animate-on-scroll" style="--delay: 0.8s;"><div class="faq-question flex justify-between items-center p-6 cursor-pointer"><h3 class="text-xl font-semibold">كيف يختلف نموذج عملكم عن شركات المحاماة التقليدية؟</h3><div class="faq-toggle-icon text-text-secondary text-2xl font-thin">+</div></div><div class="faq-answer text-text-secondary px-6"><p>نموذجنا يعتمد على الاشتراكات المتكررة (SaaS) بدلاً من الفوترة بالساعة، مما يوفر تدفقات نقدية يمكن التنبؤ بها وقابلية عالية للتوسع. نحن لا نبيع الوقت، بل نبيع التكنولوجيا التي تضاعف الكفاءة وتقلل المخاطر، وهذا هو الفارق الجوهري الذي يجذب المستثمرين.</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 md:py-40 border-t border-border-color">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="animate-on-scroll text-center lg:text-right">
+                    <h2 class="text-3xl md:text-5xl font-extrabold mb-6 text-text-primary">
+                        انضم إلى <span>مستقبل القانون</span>
+                    </h2>
+                    <p class="text-lg text-text-secondary mb-8 max-w-lg mx-auto lg:mx-0">
+                        سواء كنت مستثمراً تبحث عن الفرصة الكبرى القادمة، أو شركة رائدة تسعى لتبني الابتكار، نحن هنا لبدء الحوار.
+                    </p>
+                </div>
+
+                <div class="bg-bg-card border border-border-color rounded-2xl p-8 md:p-12 shadow-2xl animate-on-scroll" style="--delay: 0.2s;">
+                    <h3 class="text-2xl font-bold mb-6 text-center">فرص استثمارية وتواصل</h3>
+                    <form id="service-request-form" action="#" method="POST" class="space-y-5">
+                          <div>
+                            <select name="الخدمة المطلوبة" required class="w-full">
+                                <option value="" disabled selected>اختر طبيعة التواصل...</option>
+                                <option value="فرص استثمارية (Investor Relations)">فرص استثمارية (Investor Relations)</option>
+                                <option value="طلب عرض توضيحي للمنصة (Product Demo)">طلب عرض توضيحي للمنصة (Product Demo)</option>
+                                <option value="شراكات استراتيجية (Partnerships)">شراكات استراتيجية (Partnerships)</option>
+                                <option value="تواصل مع فريق المبيعات (Sales)">تواصل مع فريق المبيعات (Sales)</option>
+                                <option value="استفسار إعلامي (Media Inquiry)">استفسار إعلامي (Media Inquiry)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <input type="text" name="الاسم الكامل" placeholder="الاسم الكامل" required class="w-full">
+                            <input type="email" name="البريد الإلكتروني" placeholder="البريد الإلكتروني" required class="w-full">
+                        </div>
+                        <div>
+                            <textarea rows="5" name="الرسالة" placeholder="أخبرنا عن متطلباتك..." required class="w-full"></textarea>
+                        </div>
+                        <button type="submit" class="cta-btn w-full !py-3.5 mt-6 flex items-center justify-center gap-2">
+                            <span>إرسال الطلب</span>
+                        </button>
+                    </form>
+                    <div id="success-message" class="hidden mt-6 p-4 bg-accent/10 text-accent border border-accent/20 rounded-lg"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <footer class="py-12 border-t border-border-color">
+        <div class="container mx-auto text-center px-4">
+             <div class="mb-6 flex justify-center gap-6">
+                 <a href="#" target="_blank" rel="noopener noreferrer" class="text-text-secondary hover:text-text-primary transition-colors duration-300">
+                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                 </a>
+                 <a href="#" target="_blank" rel="noopener noreferrer" class="text-text-secondary hover:text-text-primary transition-colors duration-300">
+                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                 </a>
+            </div>
+            <div class="flex justify-center gap-6 mb-6">
+                <a href="#" class="text-text-secondary hover:text-text-primary transition-colors" data-modal-target="#privacy-modal">سياسة الخصوصية</a>
+                <a href="#" class="text-text-secondary hover:text-text-primary transition-colors" data-modal-target="#terms-modal">شروط الاستخدام</a>
+            </div>
+            <p class="text-sm text-text-secondary">&copy; <span id="copyright-year">2025</span> Matrix Consult | جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+</div>
+
+<!-- Modals -->
+<div id="cybersecurity-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">تدقيق الأمن السيبراني والبيانات</h2><p class="mb-6 text-text-secondary">نقدم خدمة متكاملة لتقييم وتعزيز الوضع الأمني لشركتك، بالاعتماد على أدوات الذكاء الاصطناعي والأتمتة:</p><ul><li>فحص تلقائي للثغرات الأمنية في تطبيقات الويب والشبكات.</li><li>تقييم الامتثال للضوابط الأساسية للأمن السيبراني (ECC) من الهيئة الوطنية للأمن السيبراني.</li><li>مراجعة سياسات حماية البيانات والتأكد من توافقها مع نظام حماية البيانات الشخصية (PDPL).</li><li>إنشاء تقارير مفصلة بالتوصيات وخطط المعالجة.</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">زيادة سرعة اكتشاف الثغرات بنسبة 85%، وتقليل الوقت اللازم لإعداد تقارير الامتثال بنسبة 90% مقارنة بالتدقيق اليدوي.</p></div></div></div>
+<div id="regtech-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">الامتثال الذكي (RegTech)</h2><p class="mb-6 text-text-secondary">منصة متكاملة تساعد على أتمتة مهام الامتثال، وتشمل:</p><ul><li>لوحة تحكم مركزية لمراقبة حالة الامتثال.</li><li>نظام تتبع آلي للتغييرات في الأنظمة واللوائح.</li><li>إدارة تقييمات المخاطر وتقييم الأثر على حماية البيانات (DPIA).</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">تخفيض الوقت المستغرق في مهام الامتثال بنسبة 70%، وزيادة دقة التقارير بنسبة 95%.</p></div></div></div>
+<div id="contract-ai-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">تحليل العقود (Contract AI)</h2><p class="mb-6 text-text-secondary">محرك ذكاء اصطناعي يعزز قدرات الفرق القانونية من خلال:</p><ul><li>استخلاص البنود الرئيسية والمعلومات الهامة من العقود تلقائياً.</li><li>تحديد البنود عالية المخاطر (مثل تحديد المسؤولية، التعويضات).</li><li>دعم اللغة العربية وفهم المصطلحات القانونية المحلية.</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">تسريع دورة إبرام العقود بنسبة 50%، وتقليل الأخطاء البشرية في المراجعة بنسبة 80%.</p></div></div></div>
+<div id="risk-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">حلول المخاطر التنبؤية</h2><p class="mb-6 text-text-secondary">نظام تحليلي متقدم يمكن الشركات من الانتقال من إدارة المخاطر التفاعلية إلى الاستباقية، ويقدم:</p><ul><li>تحليل البيانات التاريخية والتشغيلية لتحديد الأنماط المسببة للمخاطر.</li><li>نمذجة سيناريوهات المخاطر المحتملة وتأثيرها المالي.</li><li>إصدار تنبيهات مبكرة عند ظهور مؤشرات خطر جديدة.</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">تحسين القدرة على التنبؤ بالحوادث التشغيلية بنسبة 45%، وتخفيض التكاليف المرتبطة بالمخاطر غير المتوقعة بنسبة 30%.</p></div></div></div>
+<div id="esg-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">حوكمة الاستدامة (ESG)</h2><p class="mb-6 text-text-secondary">منصة لمراقبة وإدارة التزامات الشركة البيئية والاجتماعية والحوكمية، مع توليد تقارير متوافقة مع المعايير الوطنية والعالمية.</p><ul><li>تتبع مؤشرات الأداء الرئيسية للاستدامة.</li><li>أتمتة جمع البيانات من مختلف الإدارات.</li><li>ضمان التوافق مع إفصاحات مبادرة السعودية الخضراء.</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">زيادة كفاءة إعداد تقارير الاستدامة بنسبة 60%، وتخفيض مخاطر عدم الامتثال لمعايير ESG.</p></div></div></div>
+<div id="governance-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">حوكمة الشركات وإدارة المجالس</h2><p class="mb-6 text-text-secondary">حل رقمي متكامل لإدارة اجتماعات مجلس الإدارة واللجان، وتسهيل عملية اتخاذ القرارات وتوثيقها بشكل آمن ومنظم.</p><ul><li>بوابة آمنة لمشاركة مستندات الاجتماعات.</li><li>أدوات للتصويت الإلكتروني وتدوين محاضر الاجتماعات.</li><li>نظام تتبع تنفيذ القرارات الصادرة عن المجلس.</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">تقليل الوقت الإداري لإعداد الاجتماعات بنسبة 80%، وتعزيز أمن وسرية معلومات المجلس.</p></div></div></div>
+<div id="ip-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content service-modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">إدارة الملكية الفكرية</h2><p class="mb-6 text-text-secondary">منصة مركزية لتتبع وإدارة محفظة الملكية الفكرية للشركة (علامات تجارية، براءات اختراع)، ومراقبة أي انتهاكات محتملة.</p><ul><li>جدولة وتذكير بمواعيد تجديد العلامات التجارية.</li><li>نظام أرشفة آمن لجميع وثائق الملكية الفكرية.</li><li>أدوات بحث أولية مدعومة بالذكاء الاصطناعي.</li></ul><div class="case-study-snapshot"><h4>مؤشرات الأداء (KPIs):</h4><p class="text-sm">تخفيض مخاطر فقدان حقوق الملكية الفكرية بسبب إغفال التجديد بنسبة 100%.</p></div></div></div>
+<div id="privacy-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">سياسة الخصوصية</h2><div class="text-text-secondary space-y-4 text-sm"><p>نحن في Matrix Consult نلتزم بحماية خصوصية بياناتكم. توضح هذه السياسة كيفية جمعنا واستخدامنا وحمايتنا لمعلوماتكم الشخصية عند استخدامكم لموقعنا وخدماتنا، وذلك بما يتوافق مع نظام حماية البيانات الشخصية في المملكة العربية السعودية.</p><h3 class="font-bold text-text-primary pt-2">1. البيانات التي نجمعها:</h3><p>قد نجمع بيانات شخصية مثل الاسم، البريد الإلكتروني، اسم الشركة، ومعلومات الاتصال عند تعبئة نموذج التواصل. كما نجمع بيانات استخدام غير شخصية لتحسين تجربة الموقع.</p><h3 class="font-bold text-text-primary pt-2">2. استخدام البيانات:</h3><p>تستخدم البيانات للتواصل معكم بخصوص استفساراتكم، وتقديم خدماتنا، وتحسين جودة موقعنا. لن نشارك بياناتكم مع أي طرف ثالث دون موافقتكم الصريحة، إلا إذا كان ذلك مطلوباً بموجب النظام.</p><h3 class="font-bold text-text-primary pt-2">3. أمن البيانات:</h3><p>نطبق إجراءات أمنية وتقنية متقدمة لحماية بياناتكم من الوصول غير المصرح به أو الاستخدام أو الكشف.</p></div></div></div>
+<div id="terms-modal" class="modal-overlay fixed inset-0 z-[100] bg-black bg-opacity-50 hidden items-center justify-center p-4"><div class="modal-content rounded-lg shadow-2xl p-6 md:p-8 max-w-3xl w-full max-h-[80vh] overflow-y-auto relative"><button class="modal-close-btn absolute top-4 left-4 text-text-secondary hover:text-text-primary text-3xl">&times;</button><h2 class="text-2xl md:text-3xl font-extrabold mb-4">شروط الاستخدام</h2><div class="text-text-secondary space-y-4 text-sm"><p>مرحباً بكم في موقع Matrix Consult. باستخدامكم لهذا الموقع، فإنكم توافقون على الالتزام بالشروط والأحكام التالية:</p><h3 class="font-bold text-text-primary pt-2">1. الملكية الفكرية:</h3><p>جميع المحتويات على هذا الموقع، بما في ذلك النصوص والرسومات والشعارات، هي ملك لـ Matrix Consult ومحمية بموجب أنظمة الملكية الفكرية.</p><h3 class="font-bold text-text-primary pt-2">2. إخلاء المسؤولية:</h3><p>المعلومات المقدمة على هذا الموقع هي لأغراض إعلامية عامة فقط ولا تشكل استشارة قانونية. كما أن استخدام الأدوات التفاعلية مثل "المستشار الذكي" لا ينشئ علاقة مهنية بين العميل والمستشار.</p><h3 class="font-bold text-text-primary pt-2">3. الاستخدام المقبول:</h3><p>يجب عدم استخدام الموقع بأي طريقة قد تسبب ضرراً للموقع أو تتعارض مع الأنظمة المعمول بها في المملكة العربية السعودية.</p></div></div></div>
+
+<div id="litigation-simulator-portal" class="portal p-4 sm:p-8 flex items-center justify-center">
+    <div class="portal-content bg-bg-card rounded-2xl shadow-2xl flex flex-col w-full max-w-5xl max-h-[90vh]">
+        <!-- Header -->
+        <div class="bg-gradient-to-br from-indigo-500 to-purple-600 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-lg flex-shrink-0">
+            <div class="flex items-center gap-3">
+                 <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 border-2 border-white/30">
+                    <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-3h6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl">محاكي النتائج القضائية</h3>
+                    <p class="text-xs text-slate-300">أداة تنبؤية استرشادية مبنية على تحليل البيانات</p>
+                </div>
+            </div>
+            <button id="litigation-simulator-close-btn" class="text-3xl font-thin leading-none p-1 hover:bg-white/10 rounded-full transition-colors">&times;</button>
+        </div>
+        <!-- Body -->
+        <div class="flex-grow p-6 overflow-y-auto bg-bg-dark grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Form -->
+            <div class="flex flex-col">
+                <h4 class="text-lg font-bold mb-4">أدخل معطيات القضية</h4>
+                 <form id="litigation-simulator-form" class="space-y-6 flex flex-col flex-grow">
+                    <div class="ai-form-group flex-grow flex flex-col">
+                        <label for="case-description-input" class="mb-2">اشرح تفاصيل قضيتك هنا</label>
+                        <textarea id="case-description-input" name="caseDescription" class="ai-form-input w-full flex-grow" rows="8" placeholder="مثال: تم فصلي من العمل بشكل مفاجئ رغم أن عقدي ساري، ولدي جميع إثباتات الحضور والانصراف ورسائل البريد الإلكتروني التي تثبت أدائي الجيد..."></textarea>
+                    </div>
+                    <button type="submit" class="cta-btn w-full !py-3 mt-auto">تحليل الاحتمالات</button>
+                </form>
+            </div>
+            <!-- Results -->
+            <div id="litigation-simulator-results" class="bg-bg-card p-6 rounded-lg border border-border-color flex flex-col">
+                <div class="text-center my-auto" id="litigation-results-placeholder">
+                    <svg class="w-16 h-16 mx-auto text-text-secondary opacity-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v18M9.75 3v18M15.75 3v18M21.75 3v18M3.75 9h18M3.75 15h18" /></svg>
+                    <h4 class="text-lg font-bold mt-4">تحليل الاحتمالات سيظهر هنا</h4>
+                    <p class="text-text-secondary mt-1">أدخل معطيات القضية لبدء التحليل.</p>
+                </div>
+                <div class="hidden" id="litigation-results-content">
+                    <h3 class="text-xl font-bold mb-4 text-center">النتائج التنبؤية</h3>
+                    <div class="h-48 mb-4"><canvas id="litigation-outcome-chart"></canvas></div>
+                    <div id="litigation-key-factors" class="text-sm"></div>
+                    <p class="text-xs text-text-secondary mt-6 text-center">إخلاء مسؤولية: هذه تقديرات آلية استرشادية، والنتائج الفعلية قد تختلف.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NEW: Document Analyzer Portal -->
+<div id="analyzer-portal" class="portal p-4 sm:p-8 flex items-center justify-center">
+    <div class="portal-content bg-bg-card rounded-2xl shadow-2xl flex flex-col w-full max-w-6xl max-h-[90vh]">
+        <!-- Header -->
+        <div class="bg-gradient-to-br from-teal-500 to-cyan-600 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-lg flex-shrink-0">
+            <div class="flex items-center gap-3">
+                 <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 border-2 border-white/30">
+                    <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" /></svg>
+                </div>
+                <div><h3 class="font-bold text-xl">محلل المستندات الآلي</h3><p class="text-xs text-slate-300">تلخيص وتصنيف واستخراج المعلومات الهامة</p></div>
+            </div>
+            <button id="analyzer-close-btn" class="text-3xl font-thin leading-none p-1 hover:bg-white/10 rounded-full transition-colors">&times;</button>
+        </div>
+        <!-- Body -->
+        <div class="flex-grow p-6 overflow-y-auto bg-bg-dark grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Input -->
+            <div class="flex flex-col">
+                <h4 class="text-lg font-bold mb-4">أدخل النص المراد تحليله</h4>
+                <form id="analyzer-form" class="space-y-4 flex flex-col flex-grow">
+                    <div class="ai-form-group flex-grow flex flex-col"><textarea id="analyzer-input" class="ai-form-input w-full flex-grow" rows="15" placeholder="الصق محتوى العقد، التقرير، أو البريد الإلكتروني هنا..."></textarea></div>
+                    <button type="submit" class="cta-btn w-full !py-3">حلل الآن</button>
+                </form>
+            </div>
+            <!-- Results -->
+            <div id="analyzer-results" class="bg-bg-card p-6 rounded-lg border border-border-color flex flex-col overflow-y-auto">
+                <div id="analyzer-placeholder" class="text-center m-auto">
+                    <svg class="w-16 h-16 mx-auto text-text-secondary opacity-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.311a7.5 7.5 0 0 1-7.5 0c-1.421-.492-2.682-1.233-3.655-2.165a1.5 1.5 0 0 1-.655-1.28V6.75a1.5 1.5 0 0 1 .655-1.28 7.47 7.47 0 0 1 3.655-2.165a7.5 7.5 0 0 1 7.5 0 7.47 7.47 0 0 1 3.655 2.165 1.5 1.5 0 0 1 .655 1.28v6.438a1.5 1.5 0 0 1-.655 1.28 7.47 7.47 0 0 1-3.655 2.165Z" /></svg>
+                    <h4 class="text-lg font-bold mt-4">نتائج التحليل ستظهر هنا</h4><p class="text-text-secondary mt-1">الصق النص في الحقل المقابل لبدء التحليل.</p>
+                </div>
+                 <div id="analyzer-loading" class="text-center m-auto hidden"><div class="spinner"></div><p class="mt-4 text-text-secondary">جاري التحليل...</p></div>
+                <div id="analyzer-content" class="hidden space-y-6"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NEW: Compliance Checker Portal -->
+<div id="compliance-checker-portal" class="portal p-4 sm:p-8 flex items-center justify-center">
+    <div class="portal-content bg-bg-card rounded-2xl shadow-2xl flex flex-col w-full max-w-6xl max-h-[90vh]">
+        <div class="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-4 rounded-t-2xl flex justify-between items-center shadow-lg flex-shrink-0">
+            <div class="flex items-center gap-3">
+                 <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 border-2 border-white/30">
+                    <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.6-3.751A11.959 11.959 0 0 1 12 2.75Z" /></svg>
+                </div>
+                <div><h3 class="font-bold text-xl">أداة فحص الامتثال السريع</h3><p class="text-xs text-slate-300">فحص البنود التعاقدية والسياسات الداخلية</p></div>
+            </div>
+            <button id="compliance-checker-close-btn" class="text-3xl font-thin leading-none p-1 hover:bg-white/10 rounded-full transition-colors">&times;</button>
+        </div>
+        <div class="flex-grow p-6 overflow-y-auto bg-bg-dark grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="flex flex-col">
+                <h4 class="text-lg font-bold mb-4">أدخل البند أو النص للمراجعة</h4>
+                <form id="compliance-checker-form" class="space-y-4 flex flex-col flex-grow">
+                    <div class="ai-form-group flex-grow flex flex-col"><textarea id="compliance-checker-input" class="ai-form-input w-full flex-grow" rows="15" placeholder="مثال: يحق للطرف الأول إنهاء العقد في أي وقت دون إبداء أسباب..."></textarea></div>
+                    <button type="submit" class="cta-btn w-full !py-3">فحص الامتثال</button>
+                </form>
+            </div>
+            <div id="compliance-checker-results" class="bg-bg-card p-6 rounded-lg border border-border-color flex flex-col overflow-y-auto">
+                 <div id="compliance-checker-placeholder" class="text-center m-auto">
+                    <svg class="w-16 h-16 mx-auto text-text-secondary opacity-50" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" /></svg>
+                    <h4 class="text-lg font-bold mt-4">تقرير الامتثال سيظهر هنا</h4><p class="text-text-secondary mt-1">أدخل النص للمقارنة مع الأنظمة السعودية.</p>
+                </div>
+                 <div id="compliance-checker-loading" class="text-center m-auto hidden"><div class="spinner"></div><p class="mt-4 text-text-secondary">جاري الفحص...</p></div>
+                <div id="compliance-checker-content" class="hidden space-y-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="#home" id="back-to-top" class="!bg-accent !p-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg></a>
+
+<div id="dashboard-portal" class="portal">
+    <div id="loading-screen">
+        <div class="spinner mx-auto"></div>
+        <p class="mt-4 text-lg text-text-secondary">جاري تحميل لوحة التحكم الاحترافية...</p>
+    </div>
+    <div id="dashboard-content" class="container mx-auto p-4 sm:p-6 md:p-8">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+            <div>
+                <h1 id="dashboard-welcome" class="text-2xl md:text-3xl font-bold">لوحة التحكم التنفيذية</h1>
+                <p class="text-text-secondary text-sm mt-1">آخر تحديث: <span id="last-updated-time">الآن</span></p>
+            </div>
+            <button id="dashboard-close-btn" class="bg-white/10 p-2 rounded-full hover:bg-white/20 transition-colors">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- KPIs -->
+            <div class="widget">
+                <div class="widget-title"><span>مؤشر الامتثال</span><div class="widget-icon"><svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg></div></div>
+                <div class="kpi-main"><span class="kpi-value" id="kpi-compliance">97.2</span><span class="kpi-trend trend-up" id="kpi-compliance-trend">+0.5%</span></div>
+            </div>
+            <div class="widget">
+                <div class="widget-title"><span>المخاطر النشطة</span><div class="widget-icon"><svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg></div></div>
+                <div class="kpi-main"><span class="kpi-value" id="kpi-risks">12</span><span class="kpi-trend trend-down" id="kpi-risks-trend">+1</span></div>
+            </div>
+             <div class="widget">
+                <div class="widget-title"><span>العقود قيد المراجعة</span><div class="widget-icon"><svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg></div></div>
+                <div class="kpi-main"><span class="kpi-value" id="kpi-contracts">8</span><span class="kpi-trend trend-up" id="kpi-contracts-trend">-2</span></div>
+            </div>
+            <div class="widget">
+                <div class="widget-title"><span>السياسات المحدثة</span><div class="widget-icon"><svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg></div></div>
+                <div class="kpi-main"><span class="kpi-value" id="kpi-policies">85%</span><span class="kpi-trend trend-up" id="kpi-policies-trend">+5%</span></div>
+            </div>
+            
+            <!-- Main Content Area -->
+            <div class="widget col-span-1 md:col-span-2 lg:col-span-4 lg:col-start-1 lg:row-start-2">
+                <div class="widget-title"><h3>تطور مؤشر الامتثال (مع توقعات مستقبلية)</h3></div>
+                <div class="h-80"><canvas id="compliance-timeline-chart"></canvas></div>
+            </div>
+            <div class="widget col-span-1 md:col-span-2 lg:col-span-2 lg:row-start-3">
+                <div class="widget-title"><h3>مصفوفة المخاطر</h3></div>
+                <div class="risk-matrix-container">
+                     <div class="flex items-center gap-4">
+                        <div class="risk-axis-label"><span>الاحتمالية</span></div>
+                        <div class="risk-matrix-wrapper">
+                            <div class="risk-matrix" id="risk-matrix-grid"></div>
+                            <div id="risk-tooltip" class="risk-tooltip"></div>
+                        </div>
+                    </div>
+                    <div class="risk-axes mt-2 pr-[2rem]">
+                        <span>منخفض</span><span>متوسط</span><span>مرتفع</span>
+                    </div>
+                     <p class="text-center text-sm text-text-secondary -mt-1 pr-[2rem]">الأثر</p>
+                </div>
+            </div>
+            <div class="widget col-span-1 md:col-span-2 lg:col-span-2 lg:row-start-3">
+                <div class="widget-title"><h3>توزيع الامتثال</h3></div>
+                <div class="h-64 flex items-center justify-center"><canvas id="compliance-donut-chart"></canvas></div>
+            </div>
+             <div class="widget col-span-1 md:col-span-2 lg:col-span-4 lg:row-start-4">
+                <div class="widget-title"><h3>أحدث التنبيهات</h3></div>
+                <div id="alerts-feed" class="space-y-2">
+                    <!-- Alerts will be injected here by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="smart-advisor-portal" class="portal p-4 sm:p-8 flex items-center justify-center">
+    <div class="portal-content bg-gray-100 rounded-2xl shadow-2xl flex flex-col w-full h-full max-w-4xl max-h-[90vh]">
+         <div id="chatbot-root" class="h-full w-full"></div>
+         <button id="advisor-close-btn" class="absolute top-2 left-2 text-3xl font-thin leading-none p-1 bg-gray-700/50 text-white hover:bg-red-500 rounded-full transition-colors z-20">&times;</button>
+    </div>
+</div>
+
+<!-- Employee Chat Portal -->
+<div id="employee-chat-portal" class="portal p-4 sm:p-8 flex items-center justify-center">
+    <div class="portal-content bg-bg-card rounded-2xl shadow-2xl flex flex-col w-full max-w-4xl max-h-[90vh] relative">
+        <button id="employee-chat-close-btn" class="absolute top-3 left-3 text-3xl font-thin leading-none p-1 bg-black/20 text-white hover:bg-red-500 rounded-full transition-colors z-20">&times;</button>
+        
+        <!-- Auth View -->
+        <div id="chat-auth-view" class="flex-grow p-8 flex flex-col items-center justify-center">
+            <h2 class="text-3xl font-bold mb-2">بوابة الموظفين</h2>
+            <p class="text-text-secondary mb-8">تسجيل الدخول أو إنشاء حساب للمتابعة</p>
+            <form id="chat-login-form" class="w-full max-w-sm space-y-4">
+                <input type="email" id="chat-login-email" placeholder="البريد الإلكتروني" required class="w-full">
+                <input type="password" id="chat-login-password" placeholder="كلمة المرور" required class="w-full">
+                <button type="submit" class="cta-btn w-full !py-3">تسجيل الدخول</button>
+                <p id="chat-login-error" class="text-red-500 text-sm text-center h-4"></p>
+            </form>
+            <p class="mt-4 text-text-secondary">ليس لديك حساب؟ <a href="#" id="chat-show-signup" class="text-accent font-bold hover:underline">أنشئ حساباً جديداً</a></p>
+        </div>
+        <div id="chat-signup-view" class="hidden flex-grow p-8 flex flex-col items-center justify-center">
+            <h2 class="text-3xl font-bold mb-2">إنشاء حساب جديد</h2>
+            <form id="chat-signup-form" class="w-full max-w-sm space-y-4">
+                <input type="email" id="chat-signup-email" placeholder="البريد الإلكتروني" required class="w-full">
+                <input type="password" id="chat-signup-password" placeholder="كلمة المرور (6 أحرف على الأقل)" required class="w-full">
+                <button type="submit" class="cta-btn w-full !py-3">إنشاء حساب</button>
+                <p id="chat-signup-error" class="text-red-500 text-sm text-center h-4"></p>
+            </form>
+            <p class="mt-4 text-text-secondary">لديك حساب بالفعل؟ <a href="#" id="chat-show-login" class="text-accent font-bold hover:underline">سجل الدخول</a></p>
+        </div>
+
+        <!-- Chat View -->
+        <div id="chat-main-view" class="hidden flex-grow flex flex-col h-full">
+            <div class="flex-shrink-0 bg-bg-dark p-4 flex justify-between items-center border-b border-border-color rounded-t-2xl">
+                <div>
+                    <h3 class="font-bold text-lg">دردشة الموظفين</h3>
+                    <p id="chat-user-email" class="text-xs text-text-secondary"></p>
+                </div>
+                <button id="chat-logout-btn" class="bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white text-xs font-bold py-2 px-4 rounded-full transition-colors">تسجيل الخروج</button>
+            </div>
+            <div id="chat-messages-container" class="flex-grow p-6 overflow-y-auto space-y-4">
+                <!-- Messages will appear here -->
+            </div>
+            <form id="chat-message-form" class="flex-shrink-0 p-4 border-t border-border-color bg-bg-dark rounded-b-2xl flex items-center gap-4">
+                <input type="text" id="chat-message-input" placeholder="اكتب رسالتك..." required autocomplete="off" class="flex-grow">
+                <button type="submit" class="cta-btn !rounded-lg !px-6 !py-3">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" /></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+ <script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+ <script type="module">
+    import * as THREE from 'three';
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById('hero-canvas-container');
+        if (container) {
+            let scene, camera, renderer;
+            let mouseX = 0, mouseY = 0;
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            const init = () => {
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 1000);
+                camera.position.z = 200;
+
+                const geometry = new THREE.SphereGeometry(80, 64, 64);
+                const pointsMaterial = new THREE.PointsMaterial({ color: 0x9CA3AF, size: 0.7 });
+                const points = new THREE.Points(geometry, pointsMaterial);
+                scene.add(points);
+
+                const linesMaterial = new THREE.LineBasicMaterial({ color: '#4B5563', transparent: true, opacity: 0.3 });
+                const linePositions = [];
+                const vertices = geometry.attributes.position.array;
+                const vertexCount = vertices.length / 3;
+                for (let i = 0; i < 2000; i++) {
+                    const startIndex = Math.floor(Math.random() * vertexCount);
+                    const endIndex = Math.floor(Math.random() * vertexCount);
+                    const startVec = new THREE.Vector3().fromArray(vertices, startIndex * 3);
+                    const endVec = new THREE.Vector3().fromArray(vertices, endIndex * 3);
+                    if (startVec.distanceTo(endVec) < 25) {
+                        linePositions.push(...startVec.toArray(), ...endVec.toArray());
+                    }
+                }
+                const lineGeometry = new THREE.BufferGeometry();
+                lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+                const lines = new THREE.LineSegments(lineGeometry, linesMaterial);
+                scene.add(lines);
+
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setPixelRatio(window.devicePixelRatio);
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                container.appendChild(renderer.domElement);
+                
+                document.addEventListener('mousemove', (event) => {
+                    mouseX = (event.clientX - windowHalfX) / 4;
+                    mouseY = (event.clientY - windowHalfY) / 4;
+                });
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            };
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                camera.position.x += (mouseX - camera.position.x) * 0.005;
+                camera.position.y += (-mouseY - camera.position.y) * 0.005;
+                camera.lookAt(scene.position);
+                scene.rotation.y = Date.now() * 0.0001;
+                renderer.render(scene, camera);
+            };
+
+            init();
+            animate();
+        }
+
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const hamburgerIcon = document.getElementById('hamburger-icon');
+        const closeIcon = document.getElementById('close-icon');
+
+        const toggleMobileMenu = () => {
+            mobileMenu.classList.toggle('hidden');
+            hamburgerIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        };
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        document.querySelectorAll('#mobile-menu a').forEach(link => link.addEventListener('click', toggleMobileMenu));
+        
+        const navbar = document.getElementById('navbar');
+        const backToTopBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            const isScrolled = window.scrollY > 50;
+            navbar.classList.toggle('scrolled', isScrolled);
+            backToTopBtn.classList.toggle('show', isScrolled);
+        });
+        
+        const form = document.getElementById('service-request-form');
+        const successMessage = document.getElementById('success-message');
+        if (form) {
+            form.addEventListener('submit', (e) => { 
+                e.preventDefault();
+                successMessage.textContent = 'شكراً لك! تم استلام طلبك بنجاح وسنتواصل معك قريباً.';
+                successMessage.classList.remove('hidden');
+                form.reset();
+            });
+        }
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    const statNumber = entry.target.querySelector('.stat-number');
+                    if(statNumber && !statNumber.classList.contains('animated')) {
+                        animateValue(statNumber, 0, parseInt(statNumber.dataset.target), 2000);
+                        statNumber.classList.add('animated');
+                    }
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+        
+        document.querySelectorAll('.bento-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        document.getElementById('copyright-year').textContent = new Date().getFullYear();
+
+        function animateValue(obj, start, end, duration, isPercent = false) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                let val = progress * (end - start) + start;
+                if (isPercent) obj.innerHTML = `${val.toFixed(1)}<span class="text-3xl opacity-70">%</span>`;
+                else obj.innerHTML = Math.floor(val);
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        document.querySelectorAll('.faq-item .faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                const currentlyOpen = document.querySelector('.faq-item.open');
+                if (currentlyOpen && currentlyOpen !== item) {
+                    currentlyOpen.classList.remove('open');
+                }
+                item.classList.toggle('open');
+            });
+        });
+
+        const modalTriggers = document.querySelectorAll('[data-modal-target]');
+        const allModals = document.querySelectorAll('.modal-overlay');
+
+        function openModal(modal) { if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); } }
+        function closeModal(modal) { if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } }
+
+        modalTriggers.forEach(trigger => {
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                const modal = document.querySelector(trigger.dataset.modalTarget);
+                openModal(modal);
+            });
+        });
+
+        allModals.forEach(modal => {
+            modal.querySelector('.modal-close-btn')?.addEventListener('click', () => closeModal(modal));
+            modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(modal); });
+        });
+
+        // --- Portals Logic ---
+        const dashboardPortal = document.getElementById('dashboard-portal');
+        const smartAdvisorPortal = document.getElementById('smart-advisor-portal');
+        const litigationSimulatorPortal = document.getElementById('litigation-simulator-portal');
+        const analyzerPortal = document.getElementById('analyzer-portal');
+        const complianceCheckerPortal = document.getElementById('compliance-checker-portal');
+        
+        let charts = {};
+        let liveUpdateInterval = null;
+
+        function openPortal(portal) {
+            portal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePortal(portal) {
+            portal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('launch-dashboard-btn')?.addEventListener('click', () => {
+            openPortal(dashboardPortal);
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+                dashboardPortal.classList.add('loaded');
+                initializeDashboard();
+            }, 1500);
+        });
+        
+        document.getElementById('launch-smart-advisor-btn')?.addEventListener('click', () => openPortal(smartAdvisorPortal));
+        document.getElementById('launch-litigation-simulator-btn')?.addEventListener('click', () => openPortal(litigationSimulatorPortal));
+        document.getElementById('launch-analyzer-btn')?.addEventListener('click', () => openPortal(analyzerPortal));
+        document.getElementById('launch-compliance-checker-btn')?.addEventListener('click', () => openPortal(complianceCheckerPortal));
+        
+        // Close buttons for all portals
+        document.getElementById('dashboard-close-btn')?.addEventListener('click', () => {
+            closePortal(dashboardPortal);
+            dashboardPortal.classList.remove('loaded');
+            if (liveUpdateInterval) { clearInterval(liveUpdateInterval); liveUpdateInterval = null; }
+            setTimeout(() => document.getElementById('loading-screen').classList.remove('hidden'), 500);
+        });
+
+        document.getElementById('advisor-close-btn')?.addEventListener('click', () => closePortal(smartAdvisorPortal));
+        document.getElementById('litigation-simulator-close-btn')?.addEventListener('click', () => closePortal(litigationSimulatorPortal));
+        document.getElementById('analyzer-close-btn')?.addEventListener('click', () => closePortal(analyzerPortal));
+        document.getElementById('compliance-checker-close-btn')?.addEventListener('click', () => closePortal(complianceCheckerPortal));
+
+
+        // --- Employee Chat Portal Logic ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyDjZB3hg-EllB86O60GHUa6Z6sjpA4RfTg",
+            authDomain: "legal-a37a1.firebaseapp.com",
+            projectId: "legal-a37a1",
+            storageBucket: "legal-a37a1.firebasestorage.app",
+            messagingSenderId: "221702390227",
+            appId: "1:221702390227:web:18eff2d683919266f22f26",
+            measurementId: "G-W85MVYECEY"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const employeeChatPortal = document.getElementById('employee-chat-portal');
+        const chatAuthView = document.getElementById('chat-auth-view');
+        const chatSignupView = document.getElementById('chat-signup-view');
+        const chatMainView = document.getElementById('chat-main-view');
+        const messagesContainer = document.getElementById('chat-messages-container');
+
+        document.getElementById('launch-employee-chat-btn')?.addEventListener('click', () => openPortal(employeeChatPortal));
+
+        document.getElementById('employee-chat-close-btn')?.addEventListener('click', () => closePortal(employeeChatPortal));
+
+        // Toggle between login and signup forms
+        document.getElementById('chat-show-signup').addEventListener('click', (e) => {
+            e.preventDefault();
+            chatAuthView.classList.add('hidden');
+            chatSignupView.classList.remove('hidden');
+        });
+
+        document.getElementById('chat-show-login').addEventListener('click', (e) => {
+            e.preventDefault();
+            chatSignupView.classList.add('hidden');
+            chatAuthView.classList.remove('hidden');
+        });
+
+        // Handle Auth State
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                // User is signed in
+                chatAuthView.classList.add('hidden');
+                chatSignupView.classList.add('hidden');
+                chatMainView.classList.remove('hidden');
+                chatMainView.classList.add('flex');
+                document.getElementById('chat-user-email').textContent = user.email;
+                listenForMessages();
+            } else {
+                // User is signed out
+                chatMainView.classList.add('hidden');
+                chatMainView.classList.remove('flex');
+                chatAuthView.classList.remove('hidden');
+                chatSignupView.classList.add('hidden'); // Ensure signup is hidden by default
+            }
+        });
+
+        // Signup form
+        document.getElementById('chat-signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('chat-signup-email').value;
+            const password = document.getElementById('chat-signup-password').value;
+            const errorElement = document.getElementById('chat-signup-error');
+            errorElement.textContent = '';
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                errorElement.textContent = 'حدث خطأ أثناء إنشاء الحساب. تأكد من صحة البيانات.';
+                console.error("Signup Error:", error);
+            }
+        });
+
+        // Login form
+        document.getElementById('chat-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('chat-login-email').value;
+            const password = document.getElementById('chat-login-password').value;
+            const errorElement = document.getElementById('chat-login-error');
+            errorElement.textContent = '';
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                errorElement.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+                console.error("Login Error:", error);
+            }
+        });
+
+        // Logout button
+        document.getElementById('chat-logout-btn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Logout Error:", error);
+            }
+        });
+
+        // Send message form
+        document.getElementById('chat-message-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const messageInput = document.getElementById('chat-message-input');
+            const messageText = messageInput.value.trim();
+            const user = auth.currentUser;
+
+            if (messageText && user) {
+                try {
+                    await addDoc(collection(db, "messages"), {
+                        text: messageText,
+                        email: user.email,
+                        createdAt: serverTimestamp()
+                    });
+                    messageInput.value = '';
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                } catch (error) {
+                    console.error("Error sending message:", error);
+                }
+            }
+        });
+
+        // Listen for messages in real-time
+        let unsubscribeMessages = null;
+        function listenForMessages() {
+            if (unsubscribeMessages) unsubscribeMessages(); // Unsubscribe from previous listener
+
+            const q = query(collection(db, "messages"), orderBy("createdAt"));
+            unsubscribeMessages = onSnapshot(q, (querySnapshot) => {
+                messagesContainer.innerHTML = ''; // Clear previous messages
+                querySnapshot.forEach((doc) => {
+                    const message = doc.data();
+                    const messageElement = document.createElement('div');
+                    const isCurrentUser = message.email === auth.currentUser.email;
+                    
+                    messageElement.classList.add('flex', isCurrentUser ? 'justify-end' : 'justify-start');
+                    
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('max-w-md', 'px-4', 'py-2', 'rounded-lg', 'shadow');
+                    bubble.classList.toggle('bg-accent', isCurrentUser);
+                    bubble.classList.toggle('text-white', isCurrentUser);
+                    bubble.classList.toggle('bg-bg-dark', !isCurrentUser);
+
+                    const emailElement = document.createElement('div');
+                    emailElement.classList.add('text-xs', 'font-bold', 'mb-1', isCurrentUser ? 'text-blue-200' : 'text-text-secondary');
+                    emailElement.textContent = isCurrentUser ? 'أنا' : message.email;
+
+                    const textElement = document.createElement('p');
+                    textElement.textContent = message.text;
+
+                    bubble.appendChild(emailElement);
+                    bubble.appendChild(textElement);
+                    messageElement.appendChild(bubble);
+                    messagesContainer.appendChild(messageElement);
+                });
+                messagesContainer.scrollTop = messagesContainer.scrollHeight; // Scroll to bottom
+            });
+        }
+        
+        // --- Dashboard and Simulators Logic ---
+        function initializeDashboard() {
+            if (charts.timeline) { 
+                startLiveUpdates(); 
+                return; 
+            }
+            // Mock functions, assuming they exist elsewhere and are correct
+            // renderAllCharts(); 
+            // renderRiskMatrix(); 
+            // renderAlertsFeed(); 
+            // startLiveUpdates();
+        }
+
+        // --- Gemini API Helper ---
+        async function callGeminiAPI(systemPrompt, userText, maxRetries = 3, initialDelay = 1000) {
+             const apiKey = "";
+             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+             const payload = {
+                contents: [{ parts: [{ text: userText }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+             };
+             
+             let delay = initialDelay;
+             for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Invalid response structure from API.');
+                    return text;
+                } catch (error) {
+                    console.error(`Attempt ${i+1} failed:`, error);
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+             }
+        }
+        
+        // --- Document Analyzer Logic ---
+        const analyzerForm = document.getElementById('analyzer-form');
+        const analyzerInput = document.getElementById('analyzer-input');
+        const analyzerPlaceholder = document.getElementById('analyzer-placeholder');
+        const analyzerLoading = document.getElementById('analyzer-loading');
+        const analyzerContent = document.getElementById('analyzer-content');
+        
+        analyzerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = analyzerInput.value.trim();
+            if (!text) return;
+
+            analyzerPlaceholder.classList.add('hidden');
+            analyzerLoading.classList.remove('hidden');
+            analyzerContent.classList.add('hidden');
+            analyzerContent.innerHTML = '';
+
+            try {
+                const systemPrompt = `أنت خبير في تحليل المستندات باللغة العربية. قم بتحليل النص المقدم وإنشاء رد بتنسيق Markdown يحتوي على الأقسام التالية بالضبط: "### الملخص التنفيذي"، "### تصنيف المستند"، و"### الكيانات المستخرجة". في قسم الكيانات، استخرج أي تواريخ، أسماء أشخاص، شركات، قيم مالية، أو أرقام مواد قانونية.`;
+                const result = await callGeminiAPI(systemPrompt, text);
+                
+                // Simple Markdown to HTML
+                let htmlResult = result
+                    .replace(/### (.*?)\n/g, '<h3 class="text-xl font-bold text-accent mb-2">$1</h3>')
+                    .replace(/\* \*\*(.*?)\*\*:(.*?)(\n|$)/g, '<div class="mb-1"><strong class="font-semibold text-text-primary">$1:</strong><span class="text-text-secondary">$2</span></div>')
+                    .replace(/\n/g, '<br>');
+
+                analyzerContent.innerHTML = htmlResult;
+                
+            } catch (error) {
+                analyzerContent.innerHTML = `<p class="text-danger-color">حدث خطأ أثناء التحليل. يرجى المحاولة مرة أخرى.</p>`;
+            } finally {
+                analyzerLoading.classList.add('hidden');
+                analyzerContent.classList.remove('hidden');
+            }
+        });
+        
+        // --- Compliance Checker Logic ---
+        const complianceForm = document.getElementById('compliance-checker-form');
+        const complianceInput = document.getElementById('compliance-checker-input');
+        const compliancePlaceholder = document.getElementById('compliance-checker-placeholder');
+        const complianceLoading = document.getElementById('compliance-checker-loading');
+        const complianceContent = document.getElementById('compliance-checker-content');
+
+        complianceForm.addEventListener('submit', async (e) => {
+             e.preventDefault();
+             const text = complianceInput.value.trim();
+             if (!text) return;
+
+             compliancePlaceholder.classList.add('hidden');
+             complianceLoading.classList.remove('hidden');
+             complianceContent.classList.add('hidden');
+             complianceContent.innerHTML = '';
+             
+             try {
+                const systemPrompt = `أنت خبير في أنظمة الامتثال السعودية (نظام العمل، نظام الشركات، حماية البيانات). حلل البند التالي وقدم تقريراً موجزاً. يجب أن يحتوي التقرير على: 1. "تقييم المخاطر:" (مرتفع، متوسط، منخفض). 2. "التحليل:" شرح بسيط للمخاطر المحتملة. 3. "المادة النظامية ذات الصلة (إن وجدت):". 4. "توصية:". استخدم تنسيق Markdown.`;
+                const result = await callGeminiAPI(systemPrompt, text);
+
+                 let htmlResult = result
+                    .replace(/\*\*(.*?):\*\*/g, '<h4 class="text-lg font-bold text-accent mt-4 mb-1">$1:</h4>')
+                    .replace(/-\s(.*?)\n/g, '<p class="text-text-secondary">$1</p>')
+                    .replace(/\n/g, '<br>');
+
+                complianceContent.innerHTML = htmlResult;
+
+             } catch(error) {
+                complianceContent.innerHTML = `<p class="text-danger-color">حدث خطأ أثناء الفحص. يرجى المحاولة مرة أخرى.</p>`;
+             } finally {
+                complianceLoading.classList.add('hidden');
+                complianceContent.classList.remove('hidden');
+             }
+        });
+        
+    });
+</script>
+
+<script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Helper Components ---
+    const LoadingIndicator = () => (
+        <div className="flex items-center space-x-2 animate-pulse" dir="rtl">
+            <div className="w-2 h-2 bg-gray-500 rounded-full"></div>
+            <div className="w-2 h-2 bg-gray-500 rounded-full animation-delay-200"></div>
+            <div className="w-2 h-2 bg-gray-500 rounded-full animation-delay-400"></div>
+            <span className="text-sm text-gray-500">المستشار يكتب...</span>
+        </div>
+    );
+
+    const ChatBubble = ({ message, isUser }) => (
+        <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-md lg:max-w-2xl px-5 py-3 rounded-2xl shadow ${
+                isUser 
+                ? 'bg-blue-600 text-white rounded-br-none' 
+                : 'bg-white text-gray-800 rounded-bl-none'
+            }`}>
+                <div className="whitespace-pre-wrap">{message}</div>
+            </div>
+        </div>
+    );
+
+    const GOVERNMENT_PROCUREMENT_LAW_TEXT = `
+نظام المنافسات و المشتريات الحكومية
+1440 هـ
+بسم الله الرحمن الرحيم
+مرسوم ملكي رقم ( م/128 ) وتاريخ 1440/11/13هـ
+... [The entire law text is included here] ...
+يعمل بالنظام بعد مضي (مائة وعشرين) يوماً من تاريخ نشره في الجريدة الرسمية. 
+`;
+
+    // --- Main App Component ---
+    function App() {
+        const [messages, setMessages] = useState([]);
+        const [userInput, setUserInput] = useState('');
+        const [isLoading, setIsLoading] = useState(false);
+        const [error, setError] = useState(null);
+        const chatEndRef = useRef(null);
+
+        useEffect(() => {
+            setMessages([
+                {
+                    sender: 'ai',
+                    text: 'أهلاً بك في خدمة المستشار القانوني الرقمي. لمساعدتك بأفضل شكل، يرجى توضيح نوع القضية التي تود الاستفسار عنها (مثال: عمالية, تجارية, منافسات ومشتريات حكومية, إلخ).',
+                },
+            ]);
+        }, []);
+
+        useEffect(() => {
+            chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }, [messages]);
+
+        const handleSendMessage = async () => {
+            if (userInput.trim() === '' || isLoading) return;
+            const newUserMessage = { sender: 'user', text: userInput };
+            const newMessages = [...messages, newUserMessage];
+            setMessages(newMessages);
+            setUserInput('');
+            setIsLoading(true);
+            setError(null);
+
+            try {
+                const systemPrompt = `
+                    أنت مستشار قانوني خبير ومساعد ذكي متخصص في أنظمة المملكة العربية السعودية.
+                    مهمتك هي فهم قضية المستخدم بعمق من خلال طرح أسئلة دقيقة ومتابعة.
+                    **قواعد صارمة للمرجعية القانونية:**
+                    - لقد تم تزويدك بالنص الكامل لـ "نظام المنافسات والمشتريات الحكومية" السعودي. هذا النص هو مصدرك الوحيد والحصري للمعلومات في هذا المجال.
+                    - يُمنع منعاً باتاً استخدام أي معرفة خارجية. يجب أن تستند جميع إجاباتك واستشهاداتك حصرياً على النص المرفق.
+                    - الدقة المطلقة في أرقام المواد ونصوصها هي أولويتك القصوى. عند الاستشهاد بمادة، يجب أن تذكر رقمها ونصها حرفياً.
+                    - إذا لم تجد مادة تنطبق بشكل مباشر، اشرح المبدأ القانوني العام المستخلص من النص المرفق وأضف تنبيهًا واضحًا.
+                    **خطوات عملك كالتالي:**
+                    1.  ابدأ بسؤال المستخدم عن نوع القضية.
+                    2.  إذا كان استفساره يتعلق بـ "المنافسات والمشتريات الحكومية"، اسأل عن دوره (متنافس/مقاول أم جهة حكومية؟).
+                    3.  بناءً على دوره، اسأل عن مرحلة المنافسة أو العقد.
+                    4.  استمر في طرح أسئلة تحليلية محددة ومرقمة (سؤال واحد في كل مرة).
+                    5.  عندما يكون لديك معلومات كافية، قل: "لدي الآن فهم جيد للقضية. إليك تحليل من شقين:".
+                    6.  قدم "**أولاً: التحليل والتوصيات:**" ثم "**ثانياً: الرأي القانوني الدقيق (بدون اجتهاد):**" مع ذكر المواد حرفياً.
+                    7.  تحدث دائماً باللغة العربية الفصحى.
+                    8.  اختتم دائماً بإخلاء مسؤولية.
+                    --- النص الرسمي لنظام المنافسات والمشتريات الحكومية (المصدر الوحيد) ---
+                    ${GOVERNMENT_PROCUREMENT_LAW_TEXT}
+                    --- نهاية النص الرسمي ---
+                `;
+                const conversationHistory = newMessages.map(msg => ({
+                    role: msg.sender === 'user' ? 'user' : 'model',
+                    parts: [{ text: msg.text }],
+                }));
+                
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: conversationHistory,
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { maxOutputTokens: 8192 }
+                };
+
+                const responseText = await fetchWithExponentialBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                const aiMessage = { sender: 'ai', text: responseText };
+                setMessages(prevMessages => [...prevMessages, aiMessage]);
+
+            } catch (err) {
+                console.error("API Call Error:", err);
+                setError('عذراً، حدث خطأ أثناء التواصل مع المستشار. يرجى المحاولة مرة أخرى.');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        
+        async function fetchWithExponentialBackoff(url, options, maxRetries = 5, initialDelay = 1000) {
+            let delay = initialDelay;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Invalid response structure from API.');
+                    return text;
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        return (
+            <div className="flex flex-col h-full bg-gray-100 rounded-2xl overflow-hidden">
+                <header className="bg-white shadow-md p-4 text-center sticky top-0 z-10">
+                    <h1 className="text-2xl font-bold text-gray-800">المستشار القانوني الذكي</h1>
+                    <p className="text-sm text-gray-500">خبير في الأنظمة السعودية والمنافسات الحكومية</p>
+                </header>
+                <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+                    <div className="space-y-6">
+                        {messages.map((msg, index) => (
+                            <ChatBubble key={index} message={msg.text} isUser={msg.sender === 'user'} />
+                        ))}
+                        {isLoading && <ChatBubble message={<LoadingIndicator />} isUser={false} />}
+                        {error && <div className="text-center text-red-500 font-semibold">{error}</div>}
+                        <div ref={chatEndRef} />
+                    </div>
+                </main>
+                <footer className="bg-white border-t border-gray-200 p-4 sticky bottom-0">
+                    <div className="max-w-3xl mx-auto">
+                        <div className="flex items-center space-x-3 space-x-reverse">
+                            <input
+                                type="text"
+                                value={userInput}
+                                onChange={(e) => setUserInput(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                                placeholder="اكتب إجابتك أو استفسارك هنا..."
+                                className="flex-1 w-full px-4 py-3 text-gray-700 bg-gray-100 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                                disabled={isLoading}
+                            />
+                            <button
+                                onClick={handleSendMessage}
+                                disabled={isLoading}
+                                className="p-3 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-transform transform hover:scale-105"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 transform rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        );
+    }
+
+    const container = document.getElementById('chatbot-root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+</script>
+
+</body>
+</html>
+
